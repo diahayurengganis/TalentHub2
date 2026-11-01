@@ -89,24 +89,30 @@ Route::prefix('dashboard/student')->group(function () {
     Route::delete('/artifacts/products/{id}', [RelatedProductController::class, 'destroy'])->name('products.destroy');
 });
 
+
 // ====================
 // TATA USAHA (TU) & ADMIN DASHBOARD
 // ====================
-Route::get('/dashboard', function () {
-    return redirect()->route('tu.verifications.index');
-})->name('dashboard');
 
-// Verifikasi Mahasiswa
-Route::get('/dashboard/tu/verifications', [TUController::class, 'verificationIndex'])->name('tu.verifications.index');
-Route::put('/dashboard/tu/verifications/{id}', [TUController::class, 'updateVerification'])->name('tu.verifications.update');
+// Halaman & Proses Login TU
+Route::get('/login/tu', [TUController::class, 'showLogin'])->name('tu.login');
+Route::post('/login/tu', [TUController::class, 'login'])->name('tu.login.submit');
+Route::post('/logout/tu', [TUController::class, 'logout'])->name('tu.logout');
 
-// Menu Admin Dashboard
-Route::get('/dashboard/tu/overview', [AdminDashboardController::class, 'index'])->name('tu.overview');
+// Halaman Dashboard & Manajemen Admin/TU — dilindungi middleware autentikasi
+Route::middleware(['tu.auth'])->group(function () {
+    // Verifikasi Mahasiswa
+    Route::get('/dashboard/tu/verifications', [TUController::class, 'verificationIndex'])->name('tu.verifications.index');
+    Route::put('/dashboard/tu/verifications/{id}', [TUController::class, 'updateVerification'])->name('tu.verifications.update');
 
-// Manajemen Mitra & Aksi Kelola
-Route::get('/dashboard/tu/partners', [PartnerManagementController::class, 'index'])->name('tu.partners');
-Route::get('/dashboard/tu/partners/{id}/manage', [PartnerManagementController::class, 'manage'])->name('tu.partners.manage');
+    // Menu Admin Dashboard (Overview)
+    Route::get('/dashboard/tu/overview', [AdminDashboardController::class, 'index'])->name('tu.overview');
 
-// Verifikasi Lowongan & Aksi Update Status (Setujui/Tolak)
-Route::get('/dashboard/tu/job-vacancies', [JobVerificationController::class, 'index'])->name('tu.job.vacancies');
-Route::put('/dashboard/tu/job-vacancies/{id}/status', [JobVerificationController::class, 'updateStatus'])->name('tu.job.vacancies.status');
+    // Manajemen Mitra & Aksi Kelola
+    Route::get('/dashboard/tu/partners', [PartnerManagementController::class, 'index'])->name('tu.partners');
+    Route::get('/dashboard/tu/partners/{id}/manage', [PartnerManagementController::class, 'manage'])->name('tu.partners.manage');
+
+    // Verifikasi Lowongan & Aksi Update Status (Setujui/Tolak)
+    Route::get('/dashboard/tu/job-vacancies', [JobVerificationController::class, 'index'])->name('tu.job.vacancies');
+    Route::put('/dashboard/tu/job-vacancies/{id}/status', [JobVerificationController::class, 'updateStatus'])->name('tu.job.vacancies.status');
+});

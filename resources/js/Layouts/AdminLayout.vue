@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 
 const page = usePage();
 
-// Toast Notifikasi Fitur Belum Siap
+// Toast Notifikasi Fitur Belum Siap (jika masih diperlukan untuk fitur lain)
 const underDevelopment = (featureName) => {
     const Toast = Swal.mixin({
         toast: true,
@@ -81,9 +81,9 @@ watch(
       <nav class="flex-grow p-4 space-y-1.5 overflow-y-auto">
         <!-- 1. Ikhtisar Dasbor -->
         <Link 
-          href="/dashboard" 
+          href="/dashboard/tu/overview" 
           :class="[
-            $page.url === '/dashboard' 
+            $page.url === '/dashboard/tu/overview' 
               ? 'text-white bg-indigo-600/10 border-l-4 border-indigo-500 font-semibold' 
               : 'hover:bg-slate-800 hover:text-white',
             'flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition'
@@ -106,57 +106,6 @@ watch(
         </Link>
 
         <!-- 3. Manajemen Mitra -->
-        <button 
-          @click="underDevelopment('Manajemen Mitra')"
-          type="button"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition hover:bg-slate-800 hover:text-white text-left"
-        >
-          <i class="fa-solid fa-building"></i> Manajemen Mitra
-        </button>
-
-        <!-- 4. Verifikasi Lowongan -->
-        <button 
-          @click="underDevelopment('Verifikasi Lowongan')"
-          type="button"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition hover:bg-slate-800 hover:text-white text-left"
-        >
-          <i class="fa-solid fa-briefcase"></i> Verifikasi Lowongan
-        </button>
-      </nav>
-
-      <!-- Sidebar Footer -->
-      <div class="p-4 border-t border-slate-800">
-        <Link href="/logout" method="post" as="button" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold hover:bg-rose-500/10 hover:text-rose-400 text-left transition">
-          <i class="fa-solid fa-power-off"></i> Keluar Sesi
-        </Link>
-      </div>
-    </aside>
-
-    <!-- Main Workspace Section -->
-    <div class="pl-64 flex flex-col flex-grow">
-      <!-- Navbar Atas Admin -->
-      <header class="h-16 bg-white border-b border-slate-200 sticky top-0 px-8 flex items-center justify-between z-20">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-calendar-day text-slate-400"></i>
-          <span class="text-sm font-medium text-slate-500">Dasbor Administrator</span>
-        </div>
-
-        <!-- User Avatar & Quick Info -->
-        <div class="flex items-center gap-3">
-          <div class="text-right">
-            <h5 class="text-sm font-bold text-slate-900 leading-tight">Yudi Handoko</h5>
-            <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Super Administrator</span>
-          </div>
-          <div class="w-10 h-10 rounded-full bg-slate-200 overflow-hidden border border-slate-300">
-            <img src="https://placehold.co/100x100" alt="Admin Profile" class="object-cover w-full h-full">
-          </div>
-        </div>
-      </header>
-
-      <!-- Panel Konten Utama -->
-      <main class="p-8 flex-grow">
-        <slot />
-      </main>
-    </div>
-  </div>
-</template>
+        <Link 
+          href="/dashboard/tu/partners" 
+          :class="

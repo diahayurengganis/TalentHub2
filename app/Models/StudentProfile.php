@@ -8,15 +8,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class StudentProfile extends Model
 {
     protected $table = 'student_profile';
+    
+    // Tentukan primary key tabel ini secara eksplisit
+    protected $primaryKey = 'id';
+    public $incrementing = true;
+    protected $keyType = 'int';
 
     protected $fillable = [
-        'id_mhs', 'profile', 'gpa', 'personal_email', 'profile_picture',
-        'address', 'phone', 'skill', 'twitter', 'instagram', 'linkedin', 'facebook',
-        'views_count'
+        'id_mhs',
+        'profile',
+        'gpa',
+        'personal_email',
+        'profile_picture',
+        'address',
+        'phone',
+        'skill',
     ];
 
     public function student(): BelongsTo
     {
-        return $this->belongsTo(Student::class, 'id_mhs', 'id_mhs');
+        return $this->belongsTo(Student::class, 'id_mhs', 'id');
     }
 }

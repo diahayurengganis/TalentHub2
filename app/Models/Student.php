@@ -9,50 +9,50 @@ use App\Models\RelatedProduct;
 
 class Student extends Model
 {
-    protected $table = 'student';
-    protected $primaryKey = 'id_mhs';
-    public $incrementing = false; // Karena NIM berupa string
+    protected $table = 'students'; // Menghubungkan ke tabel fisik 'students' di database
+    protected $primaryKey = 'id'; // Sesuai dengan kolom primary key di tabel database
+    public $incrementing = false; // Ubah ke true jika ID berupa angka auto-increment
     protected $keyType = 'string';
 
-    protected $fillable = ['id_mhs', 'name', 'prodi', 'jurusan'];
+    protected $fillable = ['id', 'name', 'prodi', 'jurusan'];
 
     // Relasi One-to-One ke Profil Detail
     public function profile(): HasOne
     {
-        return $this->hasOne(StudentProfile::class, 'id_mhs', 'id_mhs');
+        return $this->hasOne(StudentProfile::class, 'id', 'id');
     }
 
     public function certifications(): HasMany
     {
-        return $this->hasMany(Certification::class, 'id_mhs', 'id_mhs');
+        return $this->hasMany(Certification::class, 'id', 'id');
     }
 
     public function academics(): HasMany
     {
-        return $this->hasMany(Academic::class, 'id_mhs', 'id_mhs');
+        return $this->hasMany(Academic::class, 'id', 'id');
     }
 
     public function achievements(): HasMany
     {
-        return $this->hasMany(Achievement::class, 'id_mhs', 'id_mhs');
+        return $this->hasMany(Achievement::class, 'id', 'id');
     }
 
     public function educations(): HasMany
     {
-        return $this->hasMany(Education::class, 'id_mhs', 'id_mhs');
+        return $this->hasMany(Education::class, 'id', 'id');
     }
 
     public function experiences(): HasMany
     {
-        return $this->hasMany(JobExperience::class, 'id_mhs', 'id_mhs');
+        return $this->hasMany(JobExperience::class, 'id', 'id');
     }
 
     public function products(): HasMany
-{
-    return $this->hasMany(
-        RelatedProduct::class,
-        'id_mhs',
-        'id_mhs'
-    );
-}
+    {
+        return $this->hasMany(
+            RelatedProduct::class,
+            'id',
+            'id'
+        );
+    }
 }

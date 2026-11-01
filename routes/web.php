@@ -12,7 +12,7 @@ use App\Http\Controllers\Student\RelatedProductController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentProfileController;
 use App\Http\Controllers\TU\TUController;
-// 🌟 TAMBAHKAN 3 CONTROLLER ADMIN BARU DI SINI
+// Controller Admin
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\PartnerManagementController;
 use App\Http\Controllers\JobVerificationController;
@@ -96,11 +96,17 @@ Route::get('/dashboard', function () {
     return redirect()->route('tu.verifications.index');
 })->name('dashboard');
 
-// Verifikasi Mahasiswa (yang sudah ada sebelumnya)
+// Verifikasi Mahasiswa
 Route::get('/dashboard/tu/verifications', [TUController::class, 'verificationIndex'])->name('tu.verifications.index');
 Route::put('/dashboard/tu/verifications/{id}', [TUController::class, 'updateVerification'])->name('tu.verifications.update');
 
-// 🌟 RUTE BARU UNTUK 3 MENU ADMIN YANG SEBELUMNYA KOSONG
+// Menu Admin Dashboard
 Route::get('/dashboard/tu/overview', [AdminDashboardController::class, 'index'])->name('tu.overview');
+
+// Manajemen Mitra & Aksi Kelola
 Route::get('/dashboard/tu/partners', [PartnerManagementController::class, 'index'])->name('tu.partners');
+Route::get('/dashboard/tu/partners/{id}/manage', [PartnerManagementController::class, 'manage'])->name('tu.partners.manage');
+
+// Verifikasi Lowongan & Aksi Update Status (Setujui/Tolak)
 Route::get('/dashboard/tu/job-vacancies', [JobVerificationController::class, 'index'])->name('tu.job.vacancies');
+Route::put('/dashboard/tu/job-vacancies/{id}/status', [JobVerificationController::class, 'updateStatus'])->name('tu.job.vacancies.status');

@@ -7,13 +7,34 @@ defineOptions({ layout: LandingLayout });
 
 // Mendefinisikan properti kiriman dari controller Laravel
 const props = defineProps({
-  student: Object,
-  profile: Object,
-  academics: Array,
-  achievements: Array,
-  experiences: Array,
-  products: Array,
-  competencies: Array
+  student: {
+    type: Object,
+    default: () => ({})
+  },
+  profile: {
+    type: Object,
+    default: () => ({})
+  },
+  academics: {
+    type: Array,
+    default: () => []
+  },
+  achievements: {
+    type: Array,
+    default: () => []
+  },
+  experiences: {
+    type: Array,
+    default: () => []
+  },
+  products: {
+    type: Array,
+    default: () => []
+  },
+  competencies: {
+    type: Array,
+    default: () => []
+  }
 });
 
 // Helper untuk merapikan visual rentang bulan dan tahun kerja

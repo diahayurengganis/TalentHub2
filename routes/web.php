@@ -15,6 +15,7 @@ use App\Http\Controllers\TU\TUController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+
 // Landing Page
 Route::get('/', [WelcomeController::class, 'index'])->name('landing');
 Route::post('/contact-send', [WelcomeController::class, 'sendContact'])->name('contact.send');
@@ -38,7 +39,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // PORTAL PENCARIAN & EKSPLORASI MAHASISWA
 // ==========================================
 Route::get('/students', [StudentController::class, 'index'])->name('students.index');
-Route::get('/students/{id_mhs}', [StudentController::class, 'show'])->name('students.show');
+Route::get('/students/{id_mhs}', [StudentProfileController::class, 'show'])->name('students.show');
 
 // ==========================================
 // PORTAL MANAGEMENT / CRUD DATA DIRI (Dashboard Mahasiswa)
@@ -48,6 +49,12 @@ Route::prefix('dashboard/student')->group(function () {
 
     Route::post('/profile', [StudentProfileController::class, 'updateProfile'])->name('profile.update');
     Route::delete('/profile/picture', [StudentProfileController::class, 'destroyProfilePicture'])->name('profile.picture.destroy');
+
+    Route::delete('/profile/picture', [StudentProfileController::class, 'destroyProfilePicture'])
+        ->name('profile.picture.destroy');
+        
+    Route::post('/verification/submit', [StudentProfileController::class, 'submitVerification'])
+    ->name('verification.submit');
 
     Route::get('/education', [EducationController::class, 'index'])->name('education.index');
     Route::post('/education', [EducationController::class, 'store'])->name('education.store');

@@ -26,24 +26,23 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        
         // Login pengujian lokal sesuai arahan Manpro
         if (app()->environment('local')) {
-            $student = Student::find($request->username);
+            $student = Student::where('id', $request->username)->first();
 
             if (!$student) {
                 return back()->with('flash_message', [
                     'display' => 'modal',
                     'type' => 'error',
                     'title' => 'Student Not Found',
-                    'message' => 'NIM tidak ditemukan di database lokal. Gunakan NIM mahasiswa yang tersedia di tabel student.'
+                    'message' => 'ID mahasiswa tidak ditemukan di database lokal. Periksa kembali data pada tabel students.'
                 ]);
             }
-
+            
             session([
-                'user_nik' => $student->id_mhs,
+                'user_nik' => $student->id,
                 'user_jabatan' => 'Mahasiswa',
-                'nama' => $student->name,
+                'nama' => $student->name ?? 'Mahasiswa Lokal',
             ]);
 
             return redirect()->route('dashboard')->with(
@@ -56,13 +55,9 @@ class AuthController extends Controller
             );
         }
 
-
         $apiUrl = 'https://sid.polibatam.ac.id/api/v1.php';
 
         try {
-            // ==========================================
-            // STEP 1: AUTHENTICATION TO OBTAIN SECRET KEY
-            // ==========================================
             $loginResponse = Http::asForm()
                 ->timeout(10)
                 ->withoutVerifying()
@@ -104,9 +99,6 @@ class AuthController extends Controller
                 ]);
             }
 
-            // ==========================================
-            // STEP 2: EXCHANGE SECRET KEY FOR USER BIODATA
-            // ==========================================
             $bioResponse = Http::asForm()
                 ->timeout(10)
                 ->withoutVerifying()
@@ -139,19 +131,17 @@ class AuthController extends Controller
             $userData = $bioResult['data'] ?? null;
 
             if (isset($userData['role']) && $userData['role'] === 'Mahasiswa') {
-
                 $nik     = $userData['id'];
                 $nama    = $userData['nama'];
                 $email   = $userData['email'];
                 $prodi   = $userData['prodi'];
                 $jurusan = $userData['jurusan'] ?? '-';
 
-                // Just-In-Time Provisioning
                 $student = Student::find($nik);
 
                 if (!$student) {
                     $student = Student::create([
-                        'id_mhs'  => $nik,
+                        'id'      => $nik,
                         'name'    => $nama,
                         'prodi'   => $prodi,
                         'jurusan' => $jurusan,
@@ -208,8 +198,7 @@ class AuthController extends Controller
                 'message' => 'An internal backend interruption error occurred: ' . $e->getMessage(),
             ]);
         }
-    
-        }
+    }
     
     public function showIndustryLogin()
     {
@@ -223,7 +212,6 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        // Mencari user berdasarkan username di tabel user_company
         $userCompany = DB::table('user_company')->where('username', $request->username)->first();
 
         if ($userCompany) {
@@ -268,7 +256,6 @@ class AuthController extends Controller
         ]);
     }
 
-    // TARUH DI SINI (Mulai Baris 240)
     public function showIndustryRegister()
     {
         return Inertia::render('Auth/RegisterIndustry');

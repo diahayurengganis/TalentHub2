@@ -1,11 +1,10 @@
 <script setup>
-import { ref, watch, onMounted } from 'vue';
-import { Link, usePage, router } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import Swal from 'sweetalert2';
 
 const page = usePage();
 
-// Toast Notifikasi Fitur Belum Siap
 const underDevelopment = (featureName) => {
     const Toast = Swal.mixin({
         toast: true,
@@ -37,25 +36,11 @@ watch(
                 timerProgressBar: true,
                 background: document.documentElement.classList.contains('dark') ? '#1e293b' : '#ffffff',
                 color: document.documentElement.classList.contains('dark') ? '#f8fafc' : '#0f172a',
-                didOpen: (toast) => {
-                    toast.addEventListener('mouseenter', Swal.stopTimer)
-                    toast.addEventListener('mouseleave', Swal.resumeTimer)
-                }
             });
 
             Toast.fire({
                 icon: flash.type || 'success',
                 title: flash.message
-            });
-        }
-        else if (flash.display === 'modal') {
-            Swal.fire({
-                title: flash.title || 'Informasi',
-                text: flash.message,
-                icon: flash.type || 'info',
-                confirmButtonColor: '#1e3a8a',
-                background: document.documentElement.classList.contains('dark') ? '#0f172a' : '#ffffff',
-                color: document.documentElement.classList.contains('dark') ? '#f8fafc' : '#0f172a',
             });
         }
     },
@@ -81,9 +66,9 @@ watch(
       <nav class="flex-grow p-4 space-y-1.5 overflow-y-auto">
         <!-- 1. Ikhtisar Dasbor -->
         <Link 
-          href="/dashboard" 
+          href="/dashboard/tu/overview" 
           :class="[
-            $page.url === '/dashboard' 
+            $page.url === '/dashboard/tu/overview' 
               ? 'text-white bg-indigo-600/10 border-l-4 border-indigo-500 font-semibold' 
               : 'hover:bg-slate-800 hover:text-white',
             'flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition'
@@ -106,22 +91,30 @@ watch(
         </Link>
 
         <!-- 3. Manajemen Mitra -->
-        <button 
-          @click="underDevelopment('Manajemen Mitra')"
-          type="button"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition hover:bg-slate-800 hover:text-white text-left"
+        <Link 
+          href="/dashboard/tu/partners" 
+          :class="[
+            $page.url === '/dashboard/tu/partners' 
+              ? 'text-white bg-indigo-600/10 border-l-4 border-indigo-500 font-semibold' 
+              : 'hover:bg-slate-800 hover:text-white',
+            'flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition'
+          ]"
         >
           <i class="fa-solid fa-building"></i> Manajemen Mitra
-        </button>
+        </Link>
 
         <!-- 4. Verifikasi Lowongan -->
-        <button 
-          @click="underDevelopment('Verifikasi Lowongan')"
-          type="button"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition hover:bg-slate-800 hover:text-white text-left"
+        <Link 
+          href="/dashboard/tu/job-vacancies" 
+          :class="[
+            $page.url === '/dashboard/tu/job-vacancies' 
+              ? 'text-white bg-indigo-600/10 border-l-4 border-indigo-500 font-semibold' 
+              : 'hover:bg-slate-800 hover:text-white',
+            'flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition'
+          ]"
         >
           <i class="fa-solid fa-briefcase"></i> Verifikasi Lowongan
-        </button>
+        </Link>
       </nav>
 
       <!-- Sidebar Footer -->
@@ -141,7 +134,7 @@ watch(
           <span class="text-sm font-medium text-slate-500">Dasbor Administrator</span>
         </div>
 
-        <!-- User Avatar & Quick Info -->
+        <!-- User Info -->
         <div class="flex items-center gap-3">
           <div class="text-right">
             <h5 class="text-sm font-bold text-slate-900 leading-tight">Yudi Handoko</h5>

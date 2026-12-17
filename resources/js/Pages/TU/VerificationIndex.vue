@@ -157,12 +157,41 @@ function clearSearch() {
 // DETAIL
 // ==========================================================
 
-function openDetail(student) {
 
-  selectedStudent.value = {
-    ...student,
-  }
+async function openDetail(student) {
+    selectedStudent.value = {
+        ...student,
+        loading: true,
+    }
+
+    try {
+        const response = await fetch(
+            `/dashboard/tu/verifications/${encodeURIComponent(student.id)}/detail`,
+            {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+            }
+        )
+
+        if (!response.ok) {
+            throw new Error('Gagal mengambil data portofolio mahasiswa.')
+        }
+
+        const data = await response.json()
+
+        selectedStudent.value = {
+            ...data,
+            loading: false,
+        }
+    } catch (error) {
+        alert(error.message)
+        selectedStudent.value = null
+    }
 }
+
 
 
 function closeDetail() {
@@ -1397,6 +1426,333 @@ function formatDate(date) {
               </div>
 
             </div>
+
+<!-- ================================================= -->
+<!-- PORTOFOLIO MAHASISWA -->
+<!-- ================================================= -->
+
+<div class="space-y-6">
+
+  <!-- PRESTASI -->
+  <section>
+    <h3 class="mb-3 border-b border-slate-200 pb-2 font-bold text-slate-800">
+      Prestasi
+    </h3>
+
+    <div v-if="selectedStudent.achievements?.length" class="space-y-3">
+      <div
+        v-for="(item, index) in selectedStudent.achievements"
+        :key="item.id || index"
+        class="rounded-xl border border-slate-200 p-4"
+      >
+        <p class="font-semibold text-slate-800">
+          {{ item.title || item.achievement || '-' }}
+        </p>
+        <p class="mt-1 text-sm text-slate-600">
+          Kategori: {{ item.category || '-' }}
+        </p>
+        <p class="text-sm text-slate-600">
+          Tingkat: {{ item.level || '-' }}
+        </p>
+        <p class="mt-2 whitespace-pre-line text-sm text-slate-700">
+          {{ item.description || '-' }}
+        </p>
+        <p class="mt-1 text-xs text-slate-500">
+          Penyelenggara: {{ item.organization || '-' }}
+        </p>
+
+        <div class="mt-3">
+  <a
+    v-if="item.attachment && item.attachment !== '-'"
+    :href="item.attachment"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+  >
+    📄 Lihat Bukti Prestasi
+  </a>
+
+  <span
+    v-else
+    class="text-xs italic text-slate-400"
+  >
+    Belum ada bukti prestasi.
+  </span>
+</div>
+      </div>
+    </div>
+
+    <p v-else class="text-sm text-slate-500">
+      Belum ada data prestasi.
+    </p>
+  </section>
+
+
+  <!-- SERTIFIKASI -->
+  <section>
+    <h3 class="mb-3 border-b border-slate-200 pb-2 font-bold text-slate-800">
+      Sertifikasi
+    </h3>
+
+    <div v-if="selectedStudent.certifications?.length" class="space-y-3">
+      <div
+        v-for="(item, index) in selectedStudent.certifications"
+        :key="item.id || index"
+        class="rounded-xl border border-slate-200 p-4"
+      >
+        <p class="font-semibold text-slate-800">
+          {{ item.title || '-' }}
+        </p>
+        <p class="mt-1 text-sm text-slate-600">
+          Lembaga: {{ item.institution || '-' }}
+        </p>
+        <p class="text-sm text-slate-600">
+          Mulai: {{ item.start_date || '-' }}
+        </p>
+        <p class="text-sm text-slate-600">
+          Selesai: {{ item.end_date || '-' }}
+        </p>
+        <p class="mt-2 text-sm text-slate-700">
+          {{ item.description || '-' }}
+
+          <div class="mt-3">
+    <a
+        v-if="item.attachment && item.attachment !== '-'"
+        :href="item.attachment"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+    >
+        📄 Lihat Bukti Sertifikat
+    </a>
+
+    <span
+        v-else
+        class="text-xs italic text-slate-400"
+    >
+        Belum ada bukti sertifikat.
+    </span>
+</div>
+        </p>
+      </div>
+    </div>
+
+    <p v-else class="text-sm text-slate-500">
+      Belum ada data sertifikasi.
+    </p>
+  </section>
+
+
+ 
+<!-- BAHASA -->
+<section>
+  <h3 class="mb-3 border-b border-slate-200 pb-2 font-bold text-slate-800">
+    Bahasa
+  </h3>
+
+  <div v-if="selectedStudent.languages?.length" class="space-y-3">
+    <div
+      v-for="(item, index) in selectedStudent.languages"
+      :key="item.id || index"
+      class="rounded-xl border border-slate-200 p-4"
+    >
+      <p class="font-semibold text-slate-800">
+        {{ item.language || '-' }}
+      </p>
+
+      <p class="mt-1 text-sm text-slate-600">
+        Status: {{ item.is_active ? 'Aktif' : 'Tidak Aktif' }}
+      </p>
+
+      <div v-if="item.attachments?.length" class="mt-3 space-y-3">
+        <div
+          v-for="(attachment, attachmentIndex) in item.attachments"
+          :key="attachment.id || attachmentIndex"
+          class="rounded-lg bg-slate-50 p-3"
+        >
+          <p class="text-sm text-slate-600">
+            Sertifikat: {{ attachment.certificate || '-' }}
+          </p>
+
+          <p class="text-sm text-slate-600">
+            Skor: {{ attachment.score || '-' }}
+          </p>
+
+          <div class="mt-3 flex flex-wrap gap-2">
+            <a
+              v-if="attachment.certificate && attachment.certificate !== '-'"
+              :href="attachment.certificate"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+            >
+              📄 Lihat Sertifikat Bahasa
+            </a>
+
+            <a
+              v-if="attachment.attachment && attachment.attachment !== '-'"
+              :href="attachment.attachment"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              📎 Lihat Bukti Bahasa
+            </a>
+          </div>
+
+          <p
+            v-if="
+              (!attachment.certificate || attachment.certificate === '-') &&
+              (!attachment.attachment || attachment.attachment === '-')
+            "
+            class="text-xs italic text-slate-400"
+          >
+            Belum ada bukti bahasa.
+          </p>
+        </div>
+      </div>
+
+      <p v-else class="mt-2 text-sm text-slate-500">
+        Belum ada sertifikat atau hasil tes bahasa.
+      </p>
+    </div>
+  </div>
+
+  <p v-else class="text-sm text-slate-500">
+    Belum ada data bahasa.
+  </p>
+</section>
+
+
+
+  <!-- PENDIDIKAN -->
+  <section>
+    <h3 class="mb-3 border-b border-slate-200 pb-2 font-bold text-slate-800">
+      Pendidikan
+    </h3>
+
+    <div v-if="selectedStudent.educations?.length" class="space-y-3">
+      <div
+        v-for="(item, index) in selectedStudent.educations"
+        :key="item.id || index"
+        class="rounded-xl border border-slate-200 p-4"
+      >
+        <p class="font-semibold text-slate-800">
+          {{ item.institution || '-' }}
+        </p>
+        <p class="mt-1 text-sm text-slate-600">
+          Jenjang: {{ item.level || '-' }}
+        </p>
+        <p class="text-sm text-slate-600">
+          Jurusan: {{ item.major || '-' }}
+        </p>
+        <p class="text-sm text-slate-600">
+          Tahun:
+          {{ item.year_start || '-' }} -
+          {{ item.year_end || 'Sekarang' }}
+        </p>
+      </div>
+    </div>
+
+    <p v-else class="text-sm text-slate-500">
+      Belum ada data pendidikan.
+    </p>
+  </section>
+
+
+  <!-- PENGALAMAN KERJA -->
+  <section>
+    <h3 class="mb-3 border-b border-slate-200 pb-2 font-bold text-slate-800">
+      Pengalaman Kerja
+    </h3>
+
+    <div v-if="selectedStudent.experiences?.length" class="space-y-3">
+      <div
+        v-for="(item, index) in selectedStudent.experiences"
+        :key="item.id || index"
+        class="rounded-xl border border-slate-200 p-4"
+      >
+        <p class="font-semibold text-slate-800">
+          {{ item.title || '-' }}
+        </p>
+        <p class="mt-1 text-sm text-slate-600">
+          Perusahaan: {{ item.company || '-' }}
+        </p>
+        <p class="text-sm text-slate-600">
+          Lokasi: {{ item.location || '-' }}
+        </p>
+        <p class="text-sm text-slate-600">
+          Periode:
+          {{ item.start_date || '-' }} -
+          {{ item.end_date || 'Sekarang' }}
+        </p>
+        <p class="text-sm text-slate-600">
+          Jenis pekerjaan: {{ item.employment_type || '-' }}
+        </p>
+      </div>
+    </div>
+
+    <p v-else class="text-sm text-slate-500">
+      Belum ada pengalaman kerja.
+    </p>
+  </section>
+
+
+  <!-- PRODUK / PROYEK -->
+  <section>
+    <h3 class="mb-3 border-b border-slate-200 pb-2 font-bold text-slate-800">
+      Produk / Proyek
+    </h3>
+
+    <div v-if="selectedStudent.products?.length" class="space-y-3">
+      <div
+        v-for="(item, index) in selectedStudent.products"
+        :key="item.id || index"
+        class="rounded-xl border border-slate-200 p-4"
+      >
+        <p class="font-semibold text-slate-800">
+          {{ item.title || '-' }}
+        </p>
+        <p class="mt-2 whitespace-pre-line text-sm text-slate-700">
+          {{ item.description || '-' }}
+        </p>
+
+        <div v-if="item.thumbnail" class="mt-3">
+  <p class="mb-2 text-xs font-semibold text-slate-600">
+    Dokumentasi Proyek:
+  </p>
+
+  <a
+    :href="item.thumbnail"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <img
+      :src="item.thumbnail"
+      alt="Dokumentasi Proyek"
+      class="h-32 w-auto rounded-lg border border-slate-200 object-cover"
+    />
+  </a>
+</div>
+
+        <a
+          v-if="item.link"
+          :href="item.link"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-2 inline-block text-sm font-medium text-blue-600 hover:underline"
+        >
+          Lihat Proyek
+        </a>
+      </div>
+    </div>
+
+    <p v-else class="text-sm text-slate-500">
+      Belum ada produk atau proyek.
+    </p>
+  </section>
+
+</div>
 
 
             <!-- ================================================= -->

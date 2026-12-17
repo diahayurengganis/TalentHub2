@@ -82,6 +82,9 @@ class TUController extends Controller
         return null;
     }
 
+  
+
+
     // Menampilkan halaman verifikasi TU
     public function verificationIndex(Request $request)
     {
@@ -92,11 +95,7 @@ class TUController extends Controller
         $search = trim((string) $request->query('search', ''));
         $status = $request->query('status', 'All');
 
-        if (!in_array(
-            $status,
-            ['All', 'Pending', 'Approved', 'Rejected'],
-            true
-        )) {
+        if (!in_array($status, ['All', 'Pending', 'Approved', 'Rejected'], true)) {
             $status = 'All';
         }
 
@@ -104,10 +103,6 @@ class TUController extends Controller
         |--------------------------------------------------------------------------
         | DAFTAR SEMUA MAHASISWA
         |--------------------------------------------------------------------------
-        |
-        | LEFT JOIN digunakan supaya mahasiswa yang belum pernah
-        | mengajukan verifikasi tetap muncul.
-        |
         */
 
         $query = Student::query()
@@ -129,14 +124,13 @@ class TUController extends Controller
                 'student.prodi',
                 'student.jurusan',
 
-                // Verification
+                'student_verifications.id as verification_id',
                 'student_verifications.status_verifikasi',
                 'student_verifications.catatan',
                 'student_verifications.verified_by',
                 'student_verifications.created_at as verification_created_at',
                 'student_verifications.updated_at as verification_updated_at',
 
-                // Profile
                 'student_profile.profile as profile_bio',
                 'student_profile.gpa',
                 'student_profile.personal_email',
@@ -158,16 +152,8 @@ class TUController extends Controller
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where(
-                    'student.name',
-                    'like',
-                    "%{$search}%"
-                )
-                ->orWhere(
-                    'student.id_mhs',
-                    'like',
-                    "%{$search}%"
-                );
+                $q->where('student.name', 'like', "%{$search}%")
+                    ->orWhere('student.id_mhs', 'like', "%{$search}%");
             });
         }
 
@@ -178,7 +164,6 @@ class TUController extends Controller
         */
 
         if ($status === 'Pending') {
-
             $query->where(function ($q) {
                 $q->whereNull('student_verifications.id')
                     ->orWhere(
@@ -186,15 +171,7 @@ class TUController extends Controller
                         'Pending'
                     );
             });
-
-        } elseif (
-            in_array(
-                $status,
-                ['Approved', 'Rejected'],
-                true
-            )
-        ) {
-
+        } elseif (in_array($status, ['Approved', 'Rejected'], true)) {
             $query->where(
                 'student_verifications.status_verifikasi',
                 $status
@@ -203,32 +180,21 @@ class TUController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | URUTKAN
+        | URUTKAN DATA
         |--------------------------------------------------------------------------
-        |
-        | Mahasiswa Pending berada paling atas.
-        |
         */
 
         $query->orderByRaw(
             'CASE
-                WHEN student_verifications.status_verifikasi = "Pending"
-                    THEN 0
-                WHEN student_verifications.status_verifikasi = "Rejected"
-                    THEN 1
-                WHEN student_verifications.status_verifikasi = "Approved"
-                    THEN 2
+                WHEN student_verifications.status_verifikasi = "Pending" THEN 0
+                WHEN student_verifications.status_verifikasi = "Rejected" THEN 1
+                WHEN student_verifications.status_verifikasi = "Approved" THEN 2
                 ELSE 3
             END'
         );
 
-        $query->orderByDesc(
-            'student_verifications.updated_at'
-        );
-
-        $query->orderBy(
-            'student.name'
-        );
+        $query->orderByDesc('student_verifications.updated_at');
+        $query->orderBy('student.name');
 
         /*
         |--------------------------------------------------------------------------
@@ -236,87 +202,48 @@ class TUController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $students = $query
-            ->paginate(15)
-            ->withQueryString();
+        $students = $query->paginate(15)->withQueryString();
 
         /*
         |--------------------------------------------------------------------------
-        | FORMAT DATA UNTUK VUE
+        | FORMAT DATA MAHASISWA
         |--------------------------------------------------------------------------
         */
 
-        $students->getCollection()->transform(
-            function ($student) {
+        $students->getCollection()->transform(function ($student) {
+            return [
+                'id' => $student->id_mhs,
+                'name' => $student->name,
+                'nim' => $student->id_mhs,
+                'prodi' => $student->prodi,
+                'jurusan' => $student->jurusan,
 
-                return [
-                    'id' => $student->id_mhs,
-                    'name' => $student->name,
-                    'nim' => $student->id_mhs,
-                    'prodi' => $student->prodi,
-                    'jurusan' => $student->jurusan,
+                'status_verifikasi' => $student->status_verifikasi ?: 'Belum Mengajukan',
+                'catatan' => $student->catatan,
+                'verified_by' => $student->verified_by,
 
-                    'status_verifikasi' =>
-                        $student->status_verifikasi
-                        ?: 'Belum Mengajukan',
+                'verification_created_at' => $student->verification_created_at,
+                'verification_updated_at' => $student->verification_updated_at,
 
-                    'catatan' =>
-                        $student->catatan,
+                'profile' => $student->profile_bio,
+                'gpa' => $student->gpa,
+                'personal_email' => $student->personal_email,
+                'profile_picture' => $student->profile_picture,
+                'address' => $student->address,
+                'phone' => $student->phone,
+                'skill' => $student->skill,
 
-                    'verified_by' =>
-                        $student->verified_by,
-
-                    'verification_created_at' =>
-                        $student->verification_created_at,
-
-                    'verification_updated_at' =>
-                        $student->verification_updated_at,
-
-                    // Profile
-                    'profile' =>
-                        $student->profile_bio,
-
-                    'gpa' =>
-                        $student->gpa,
-
-                    'personal_email' =>
-                        $student->personal_email,
-
-                    'profile_picture' =>
-                        $student->profile_picture,
-
-                    'address' =>
-                        $student->address,
-
-                    'phone' =>
-                        $student->phone,
-
-                    'skill' =>
-                        $student->skill,
-
-                    'linkedin' =>
-                        $student->linkedin,
-
-                    'instagram' =>
-                        $student->instagram,
-
-                    'twitter' =>
-                        $student->twitter,
-
-                    'facebook' =>
-                        $student->facebook,
-                ];
-            }
-        );
+                'linkedin' => $student->linkedin,
+                'instagram' => $student->instagram,
+                'twitter' => $student->twitter,
+                'facebook' => $student->facebook,
+            ];
+        });
 
         /*
         |--------------------------------------------------------------------------
         | TUGAS VERIFIKASI BARU
         |--------------------------------------------------------------------------
-        |
-        | HANYA mahasiswa yang benar-benar sudah mengajukan
-        | verifikasi yang muncul di bagian ini.
-        |
         */
 
         $pendingTasks = Student::query()
@@ -332,10 +259,7 @@ class TUController extends Controller
                 '=',
                 'student_profile.id_mhs'
             )
-            ->where(
-                'student_verifications.status_verifikasi',
-                'Pending'
-            )
+            ->where('student_verifications.status_verifikasi', 'Pending')
             ->select([
                 'student.id_mhs',
                 'student.name',
@@ -360,9 +284,7 @@ class TUController extends Controller
                 'student_profile.twitter',
                 'student_profile.facebook',
             ])
-            ->orderByDesc(
-                'student_verifications.updated_at'
-            )
+            ->orderByDesc('student_verifications.updated_at')
             ->get();
 
         /*
@@ -371,75 +293,35 @@ class TUController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $pendingTasks->transform(
-            function ($student) {
+        $pendingTasks->transform(function ($student) {
+            return [
+                'id' => $student->id_mhs,
+                'name' => $student->name,
+                'nim' => $student->id_mhs,
+                'prodi' => $student->prodi,
+                'jurusan' => $student->jurusan,
 
-                return [
-                    'id' =>
-                        $student->id_mhs,
+                'status_verifikasi' => $student->status_verifikasi,
+                'catatan' => $student->catatan,
+                'verified_by' => $student->verified_by,
 
-                    'name' =>
-                        $student->name,
+                'verification_created_at' => $student->verification_created_at,
+                'verification_updated_at' => $student->verification_updated_at,
 
-                    'nim' =>
-                        $student->id_mhs,
+                'profile' => $student->profile_bio,
+                'gpa' => $student->gpa,
+                'personal_email' => $student->personal_email,
+                'profile_picture' => $student->profile_picture,
+                'address' => $student->address,
+                'phone' => $student->phone,
+                'skill' => $student->skill,
 
-                    'prodi' =>
-                        $student->prodi,
-
-                    'jurusan' =>
-                        $student->jurusan,
-
-                    'status_verifikasi' =>
-                        $student->status_verifikasi,
-
-                    'catatan' =>
-                        $student->catatan,
-
-                    'verified_by' =>
-                        $student->verified_by,
-
-                    'verification_created_at' =>
-                        $student->verification_created_at,
-
-                    'verification_updated_at' =>
-                        $student->verification_updated_at,
-
-                    'profile' =>
-                        $student->profile_bio,
-
-                    'gpa' =>
-                        $student->gpa,
-
-                    'personal_email' =>
-                        $student->personal_email,
-
-                    'profile_picture' =>
-                        $student->profile_picture,
-
-                    'address' =>
-                        $student->address,
-
-                    'phone' =>
-                        $student->phone,
-
-                    'skill' =>
-                        $student->skill,
-
-                    'linkedin' =>
-                        $student->linkedin,
-
-                    'instagram' =>
-                        $student->instagram,
-
-                    'twitter' =>
-                        $student->twitter,
-
-                    'facebook' =>
-                        $student->facebook,
-                ];
-            }
-        );
+                'linkedin' => $student->linkedin,
+                'instagram' => $student->instagram,
+                'twitter' => $student->twitter,
+                'facebook' => $student->facebook,
+            ];
+        });
 
         /*
         |--------------------------------------------------------------------------
@@ -450,24 +332,15 @@ class TUController extends Controller
         $totalStudents = Student::count();
 
         $pending = DB::table('student_verifications')
-            ->where(
-                'status_verifikasi',
-                'Pending'
-            )
+            ->where('status_verifikasi', 'Pending')
             ->count();
 
         $approved = DB::table('student_verifications')
-            ->where(
-                'status_verifikasi',
-                'Approved'
-            )
+            ->where('status_verifikasi', 'Approved')
             ->count();
 
         $rejected = DB::table('student_verifications')
-            ->where(
-                'status_verifikasi',
-                'Rejected'
-            )
+            ->where('status_verifikasi', 'Rejected')
             ->count();
 
         /*
@@ -476,27 +349,84 @@ class TUController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return Inertia::render(
-            'TU/VerificationIndex',
-            [
-                'students' => $students,
+        return Inertia::render('TU/VerificationIndex', [
+            'students' => $students,
+            'pendingTasks' => $pendingTasks,
 
-                'pendingTasks' => $pendingTasks,
+            'stats' => [
+                'pending' => $pending,
+                'approved' => $approved,
+                'rejected' => $rejected,
+                'total' => $totalStudents,
+            ],
 
-                'stats' => [
-                    'pending' => $pending,
-                    'approved' => $approved,
-                    'rejected' => $rejected,
-                    'total' => $totalStudents,
-                ],
-
-                'filters' => [
-                    'search' => $search,
-                    'status' => $status,
-                ],
-            ]
-        );
+            'filters' => [
+                'search' => $search,
+                'status' => $status,
+            ],
+        ]);
     }
+
+
+    // Menampilkan detail profil dan portofolio mahasiswa
+    public function studentDetail(Request $request, $id)
+    {
+        if ($response = $this->ensureTUAuthenticated($request)) {
+            return $response;
+        }
+
+        $student = Student::with([
+            'profile',
+            'achievements',
+            'certifications',
+            'educations',
+            'experiences',
+            'products',
+            'languages.attachments',
+        ])
+            ->where('id_mhs', $id)
+            ->firstOrFail();
+
+        $verification = StudentVerification::where(
+            'id_mhs',
+            $student->id_mhs
+        )->first();
+
+        return response()->json([
+            'id' => $student->id_mhs,
+            'nim' => $student->id_mhs,
+            'name' => $student->name,
+            'prodi' => $student->prodi,
+            'jurusan' => $student->jurusan,
+
+            'status_verifikasi' => $verification?->status_verifikasi ?? 'Belum Mengajukan',
+            'catatan' => $verification?->catatan,
+
+            // Profil mahasiswa
+            'profile' => $student->profile?->profile,
+            'gpa' => $student->profile?->gpa,
+            'personal_email' => $student->profile?->personal_email,
+            'profile_picture' => $student->profile?->profile_picture,
+            'address' => $student->profile?->address,
+            'phone' => $student->profile?->phone,
+            'skill' => $student->profile?->skill,
+
+            // Media sosial
+            'linkedin' => $student->profile?->linkedin,
+            'instagram' => $student->profile?->instagram,
+            'twitter' => $student->profile?->twitter,
+            'facebook' => $student->profile?->facebook,
+
+            // Portofolio mahasiswa
+            'achievements' => $student->achievements,
+            'certifications' => $student->certifications,
+            'educations' => $student->educations,
+            'experiences' => $student->experiences,
+            'products' => $student->products,
+            'languages' => $student->languages,
+        ]);
+    }
+
 
     // Memperbarui status verifikasi
     public function updateVerification(Request $request, $id)

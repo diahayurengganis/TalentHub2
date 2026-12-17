@@ -26,7 +26,7 @@ class StudentProfile extends Model
     ];
 
     public function student(): BelongsTo
-    {
-        return $this->belongsTo(Student::class, 'id_mhs', 'id');
-    }
+{
+    return $this->belongsTo(Student::class, 'id_mhs', 'id_mhs');
+}
 }

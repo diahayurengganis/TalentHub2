@@ -112,6 +112,10 @@ Route::middleware(['tu.auth'])->group(function () {
     Route::get('/dashboard/tu/verifications', [TUController::class, 'verificationIndex'])->name('tu.verifications.index');
     Route::put('/dashboard/tu/verifications/{id}', [TUController::class, 'updateVerification'])->name('tu.verifications.update');
 
+     // Detail Portofolio Mahasiswa
+    Route::get('/dashboard/tu/verifications/{id}/detail', [TUController::class, 'studentDetail'])
+        ->name('tu.verifications.detail');
+    
     // Menu Admin Dashboard (Overview)
     Route::get('/dashboard/tu/overview', [AdminDashboardController::class, 'index'])->name('tu.overview');
 

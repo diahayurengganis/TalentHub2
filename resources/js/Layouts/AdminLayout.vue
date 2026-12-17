@@ -50,34 +50,32 @@ watch(
 
 <template>
   <div class="min-h-screen bg-slate-100 flex font-sans">
+
     <!-- Sidebar -->
     <aside class="w-64 bg-slate-900 text-slate-400 flex flex-col fixed inset-y-0 left-0 z-30">
+
       <!-- Sidebar Header / Logo -->
       <div class="h-16 px-6 flex items-center border-b border-slate-800">
         <div class="flex items-center gap-2.5">
+
           <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
             <i class="fa-solid fa-cubes text-white text-md"></i>
           </div>
-          <span class="text-lg font-bold text-white tracking-tight">Talenthub <span class="text-indigo-400 text-xs uppercase font-semibold">Admin</span></span>
+
+          <span class="text-lg font-bold text-white tracking-tight">
+            Talenthub
+            <span class="text-indigo-400 text-xs uppercase font-semibold">
+              Admin
+            </span>
+          </span>
+
         </div>
       </div>
 
       <!-- Navigation Links -->
       <nav class="flex-grow p-4 space-y-1.5 overflow-y-auto">
-        <!-- 1. Ikhtisar Dasbor -->
-        <Link 
-          href="/dashboard/tu/overview" 
-          :class="[
-            $page.url === '/dashboard/tu/overview' 
-              ? 'text-white bg-indigo-600/10 border-l-4 border-indigo-500 font-semibold' 
-              : 'hover:bg-slate-800 hover:text-white',
-            'flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition'
-          ]"
-        >
-          <i class="fa-solid fa-chart-pie"></i> Ikhtisar Dasbor
-        </Link>
 
-        <!-- 2. Verifikasi Mahasiswa -->
+        <!-- 1. Verifikasi Mahasiswa -->
         <Link 
           href="/dashboard/tu/verifications" 
           :class="[
@@ -87,10 +85,11 @@ watch(
             'flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition'
           ]"
         >
-          <i class="fa-solid fa-users"></i> Verifikasi Mahasiswa
+          <i class="fa-solid fa-users"></i>
+          Verifikasi Mahasiswa
         </Link>
 
-        <!-- 3. Manajemen Mitra -->
+        <!-- 2. Manajemen Mitra -->
         <Link 
           href="/dashboard/tu/partners" 
           :class="[
@@ -100,10 +99,11 @@ watch(
             'flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition'
           ]"
         >
-          <i class="fa-solid fa-building"></i> Manajemen Mitra
+          <i class="fa-solid fa-building"></i>
+          Manajemen Mitra
         </Link>
 
-        <!-- 4. Verifikasi Lowongan -->
+        <!-- 3. Verifikasi Lowongan -->
         <Link 
           href="/dashboard/tu/job-vacancies" 
           :class="[
@@ -113,36 +113,62 @@ watch(
             'flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition'
           ]"
         >
-          <i class="fa-solid fa-briefcase"></i> Verifikasi Lowongan
+          <i class="fa-solid fa-briefcase"></i>
+          Verifikasi Lowongan
         </Link>
+
       </nav>
 
       <!-- Sidebar Footer -->
       <div class="p-4 border-t border-slate-800">
-        <Link href="/logout" method="post" as="button" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold hover:bg-rose-500/10 hover:text-rose-400 text-left transition">
-          <i class="fa-solid fa-power-off"></i> Keluar Sesi
+
+        <Link
+          href="/logout"
+          method="post"
+          as="button"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold hover:bg-rose-500/10 hover:text-rose-400 text-left transition"
+        >
+          <i class="fa-solid fa-power-off"></i>
+          Keluar Sesi
         </Link>
+
       </div>
     </aside>
 
     <!-- Main Workspace Section -->
     <div class="pl-64 flex flex-col flex-grow">
+
       <!-- Navbar Atas Admin -->
       <header class="h-16 bg-white border-b border-slate-200 sticky top-0 px-8 flex items-center justify-between z-20">
+
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-calendar-day text-slate-400"></i>
-          <span class="text-sm font-medium text-slate-500">Dasbor Administrator</span>
+          <span class="text-sm font-medium text-slate-500">
+            Dasbor Administrator
+          </span>
         </div>
 
         <!-- User Info -->
         <div class="flex items-center gap-3">
+
           <div class="text-right">
-            <h5 class="text-sm font-bold text-slate-900 leading-tight">Yudi Handoko</h5>
-            <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Super Administrator</span>
+            <h5 class="text-sm font-bold text-slate-900 leading-tight">
+              Yudi Handoko
+            </h5>
+
+            <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              Super Administrator
+            </span>
           </div>
+
           <div class="w-10 h-10 rounded-full bg-slate-200 overflow-hidden border border-slate-300">
-            <img src="https://placehold.co/100x100" alt="Admin Profile" class="object-cover w-full h-full">
+            <img
+              src="https://placehold.co/100x100"
+              alt="Admin Profile"
+              class="object-cover w-full h-full"
+            >
           </div>
+
         </div>
       </header>
 
@@ -150,6 +176,7 @@ watch(
       <main class="p-8 flex-grow">
         <slot />
       </main>
+
     </div>
   </div>
 </template>

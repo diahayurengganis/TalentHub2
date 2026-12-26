@@ -11,14 +11,11 @@ use App\Http\Controllers\Student\ReferenceController;
 use App\Http\Controllers\Student\RelatedProductController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\StudentProfileController;
-use App\Http\Controllers\TU\TUController;
-// Controller Admin
+use App\Http\Controllers\WalDos\WaldosController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\PartnerManagementController;
 use App\Http\Controllers\JobVerificationController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
-
 
 // Landing Page
 Route::get('/', [WelcomeController::class, 'index'])->name('landing');
@@ -32,33 +29,26 @@ Route::post('/login/student', [AuthController::class, 'attemptStudentLogin'])->n
 Route::get('/login/industry', [AuthController::class, 'showIndustryLogin'])->name('login.industry');
 Route::post('/login/industry', [AuthController::class, 'attemptIndustryLogin'])->name('login.industry.attempt');
 
-// --- REGISTRASI INDUSTRI ---
+// Registrasi Industri
 Route::get('/register-industry', [AuthController::class, 'showIndustryRegister'])->name('register.industry');
 Route::post('/register-industry', [AuthController::class, 'registerIndustry']);
 
 // Logout
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// ==========================================
-// PORTAL PENCARIAN & EKSPLORASI MAHASISWA
-// ==========================================
+// Portal Pencarian & Eksplorasi Mahasiswa
 Route::get('/students', [StudentController::class, 'index'])->name('students.index');
 Route::get('/students/{id_mhs}', [StudentProfileController::class, 'show'])->name('students.show');
 
-// ==========================================
-// PORTAL MANAGEMENT / CRUD DATA DIRI (Dashboard Mahasiswa)
-// ==========================================
+// Dashboard Mahasiswa
 Route::prefix('dashboard/student')->group(function () {
     Route::get('/', [StudentProfileController::class, 'index'])->name('dashboard');
 
     Route::post('/profile', [StudentProfileController::class, 'updateProfile'])->name('profile.update');
     Route::delete('/profile/picture', [StudentProfileController::class, 'destroyProfilePicture'])->name('profile.picture.destroy');
 
-    Route::delete('/profile/picture', [StudentProfileController::class, 'destroyProfilePicture'])
-        ->name('profile.picture.destroy');
-        
     Route::post('/verification/submit', [StudentProfileController::class, 'submitVerification'])
-    ->name('verification.submit');
+        ->name('verification.submit');
 
     Route::get('/education', [EducationController::class, 'index'])->name('education.index');
     Route::post('/education', [EducationController::class, 'store'])->name('education.store');
@@ -96,34 +86,23 @@ Route::prefix('dashboard/student')->group(function () {
     Route::delete('/artifacts/products/{id}', [RelatedProductController::class, 'destroy'])->name('products.destroy');
 });
 
+// Wali Dosen (WalDos)
+Route::get('/login/waldos', [WaldosController::class, 'showLogin'])->name('waldos.login');
+Route::post('/login/waldos', [WaldosController::class, 'login'])->name('waldos.login.submit');
+Route::post('/logout/waldos', [WaldosController::class, 'logout'])->name('waldos.logout');
 
-// ====================
-// TATA USAHA (TU) & ADMIN DASHBOARD
-// ====================
+Route::prefix('dashboard/waldos')->name('waldos.')->group(function () {
+    Route::get('/verifications', [WaldosController::class, 'verificationIndex'])->name('verifications.index');
+    Route::put('/verifications/{id}', [WaldosController::class, 'updateVerification'])->name('verifications.update');
+    Route::post('/verifications/{id}/sync', [WaldosController::class, 'syncStudent'])->name('verifications.sync');
+    Route::get('/verifications/{id}/detail', [WaldosController::class, 'studentDetail'])->name('verifications.detail');
+});
 
-// Halaman & Proses Login TU
-Route::get('/login/tu', [TUController::class, 'showLogin'])->name('tu.login');
-Route::post('/login/tu', [TUController::class, 'login'])->name('tu.login.submit');
-Route::post('/logout/tu', [TUController::class, 'logout'])->name('tu.logout');
-
-// Halaman Dashboard & Manajemen Admin/TU — dilindungi middleware autentikasi
+// Admin / Mitra & Lowongan
 Route::middleware(['tu.auth'])->group(function () {
-    // Verifikasi Mahasiswa
-    Route::get('/dashboard/tu/verifications', [TUController::class, 'verificationIndex'])->name('tu.verifications.index');
-    Route::put('/dashboard/tu/verifications/{id}', [TUController::class, 'updateVerification'])->name('tu.verifications.update');
-
-     // Detail Portofolio Mahasiswa
-    Route::get('/dashboard/tu/verifications/{id}/detail', [TUController::class, 'studentDetail'])
-        ->name('tu.verifications.detail');
-    
-    // Menu Admin Dashboard (Overview)
     Route::get('/dashboard/tu/overview', [AdminDashboardController::class, 'index'])->name('tu.overview');
-
-    // Manajemen Mitra & Aksi Kelola
     Route::get('/dashboard/tu/partners', [PartnerManagementController::class, 'index'])->name('tu.partners');
     Route::get('/dashboard/tu/partners/{id}/manage', [PartnerManagementController::class, 'manage'])->name('tu.partners.manage');
-
-    // Verifikasi Lowongan & Aksi Update Status (Setujui/Tolak)
     Route::get('/dashboard/tu/job-vacancies', [JobVerificationController::class, 'index'])->name('tu.job.vacancies');
     Route::put('/dashboard/tu/job-vacancies/{id}/status', [JobVerificationController::class, 'updateStatus'])->name('tu.job.vacancies.status');
 });
